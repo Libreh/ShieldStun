@@ -19,6 +19,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.Optional;
+
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin extends Entity {
     public LivingEntityMixin(EntityType<?> entityType, Level level) {
@@ -50,11 +52,11 @@ public abstract class LivingEntityMixin extends Entity {
         lastHurtBefore = this.lastHurt;
     }
 
-    @WrapOperation(method = "hurtServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)F"))
-    private float hurtServer(LivingEntity instance, ServerLevel serverLevel, DamageSource damageSource, float damageAmount, Operation<Float> original) {
-        float blockedAmount = original.call(instance, serverLevel, damageSource, damageAmount);
-        float damageAfterBlocking = damageAmount - blockedAmount;
-        blockedHit = ShieldStunHelper.isEnabled() && blockedAmount != 0.0F;
+    @WrapOperation(method = "hurtServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Ljava/util/Optional;"))
+    private Optional<Float> hurtServer(LivingEntity instance, ServerLevel serverLevel, DamageSource damageSource, float damageAmount, Operation<Optional<Float>> original) {
+        Optional<Float> blockedAmount = original.call(instance, serverLevel, damageSource, damageAmount);
+        float damageAfterBlocking = damageAmount - blockedAmount.orElse(0.0F);
+        blockedHit = ShieldStunHelper.isEnabled() && blockedAmount.isPresent();
 
         stunnedBlock = blockedHit
             && instance instanceof Player
@@ -80,8 +82,8 @@ public abstract class LivingEntityMixin extends Entity {
     }
 
     @WrapOperation(method = "applyItemBlocking", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;blockUsingItem(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;FZ)V"))
-    private void skipShieldDisableWithinIFrames(LivingEntity instance, ServerLevel level, LivingEntity attacker, DamageSource source, float damage, boolean fullyBlocked, Operation<Void> original, @Local(ordinal = 1) float damageBlocked) {
-        if (ShieldStunHelper.isEnabled() && absorbedByIFrames(source, damage - damageBlocked)) {
+    private void skipShieldDisableWithinIFrames(LivingEntity instance, ServerLevel level, LivingEntity attacker, DamageSource source, float damage, boolean fullyBlocked, Operation<Void> original, @Local Optional<Float> damageBlocked) {
+        if (ShieldStunHelper.isEnabled() && absorbedByIFrames(source, damage - damageBlocked.get())) {
             return;
         }
         original.call(instance, level, attacker, source, damage, fullyBlocked);
