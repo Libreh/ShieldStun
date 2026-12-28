@@ -5,11 +5,12 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import me.libreh.shieldstun.api.ShieldStunHelper;
 import me.libreh.shieldstun.config.ConfigManager;
-import me.lucko.fabric.api.permissions.v0.Permissions;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.permissions.PermissionLevel;
 
 import static net.minecraft.commands.Commands.literal;
@@ -24,16 +25,16 @@ public class ShieldStunCommand {
         dispatcher.register(literal("shieldstun")
                 .executes(ShieldStunCommand::about)
                 .then(literal("reload")
-                        .requires(source -> Permissions.check(source, "shieldstun.reload", PermissionLevel.ADMINS))
+                        .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("shieldstun", "reload"), PermissionLevel.ADMINS))
                         .executes(context -> reloadConfig(context.getSource())))
                 .then(literal("status")
-                        .requires(source -> Permissions.check(source, "shieldstun.status", true))
+                        .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("shieldstun", "status"), true))
                         .executes(context -> stunStatus(context.getSource())))
                 .then(literal("enable")
-                        .requires(source -> Permissions.check(source, "shieldstun.enable", PermissionLevel.ADMINS))
+                        .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("shieldstun", "enable"), PermissionLevel.ADMINS))
                         .executes(context -> enableStuns(context.getSource())))
                 .then(literal("disable")
-                        .requires(source -> Permissions.check(source, "shieldstun.disable", PermissionLevel.ADMINS))
+                        .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("shieldstun", "disable"), PermissionLevel.ADMINS))
                         .executes(context -> disableStuns(context.getSource()))));
     }
 

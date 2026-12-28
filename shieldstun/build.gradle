@@ -16,9 +16,6 @@ dependencies {
     api project(path: ":shieldstun-api")
     include project(path: ":shieldstun-api")
 
-    compileOnly "me.lucko:fabric-permissions-api:${project.permissions_api_version}"
-    localRuntime "me.lucko:fabric-permissions-api:${project.permissions_api_version}"
-    include "me.lucko:fabric-permissions-api:${project.permissions_api_version}"
 }
 
 if (System.getenv("MODRINTH")) {
@@ -33,7 +30,6 @@ if (System.getenv("MODRINTH")) {
         loaders = ["fabric", "quilt"]
         dependencies {
             required.project "fabric-api"
-            embedded.project "fabric-permissions-api"
         }
     }
 
