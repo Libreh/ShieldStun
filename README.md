@@ -2,9 +2,9 @@
 
 Server-side Fabric mod that adds Paper's shield stunning.
 
-Since 1.11.2 a blocked hit runs a full damage tick, handing the defender invulnerability frames and swallowing the follow-up that used to launch them ([MC-268147](https://bugs.mojang.com/browse/MC/issues/MC-268147)). This mod skips that tick.
+Blocking a hit in vanilla gives you invulnerability frames, so you can't be hit again right after your shield gets disabled ([MC-268147](https://bugs.mojang.com/browse/MC/issues/MC-268147)). This mod removes those frames, just like Paper's [`skip-vanilla-damage-tick-when-shield-blocked`](https://docs.papermc.io/paper/reference/global-configuration/#unsupported_settings_skip_vanilla_damage_tick_when_shield_blocked) setting.
 
-It matches Paper's [`skip-vanilla-damage-tick-when-shield-blocked`](https://docs.papermc.io/paper/reference/global-configuration/#unsupported_settings_skip_vanilla_damage_tick_when_shield_blocked). Skipping the tick was originally a Paper bug, but players got used to stunning with it.
+This was originally a CraftBukkit bug ([SPIGOT-7365](https://hub.spigotmc.org/jira/browse/SPIGOT-7365)) which Paper inherited through Spigot. It was fixed in Paper 1.20.5 but added back as an "unsupported" setting in Paper 1.20.6.
 
 ## Configuration
 
@@ -27,12 +27,6 @@ The config file is located at `config/shieldstun.json`.
 
 ## What this mod doesn't do
 
-This mod does not enable shield stunning for fake players like those found in [Carpet](https://github.com/gnembon/fabric-carpet).
-If you are using [TheobaldTheBird](https://github.com/TheobaldTheBird)'s [CarpetPvP](https://github.com/TheobaldTheBird/CarpetPVP) mod, type:
+It doesn't work on fake players like the ones from [Carpet](https://github.com/gnembon/fabric-carpet) or [HeroBot](https://modrinth.com/mod/herobot). If you're using [CarpetPvP](https://github.com/TheobaldTheBird/CarpetPVP), run `/carpet shieldStunning true` and click `[Change permanently?]` if you want it to stay on. For HeroBot, run `/herobot shieldStunning true perm`.
 
-`/carpet shieldStunning true`
-
-This will **temporarily** enable shieldStunning for fake players.
-If you want it to be **permanent**, click the text that says '[Change permanently?]'.
-
-This mod also doesn't enable stunning for Fabric clients on Paper servers that have shield stunning disabled.
+It also doesn't let your client (Minecraft instance) stun on Paper servers that don't have stunning enabled.
